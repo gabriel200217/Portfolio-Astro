@@ -3,7 +3,7 @@ import '../styles/global.css';
 import fontBold from '../assets/fonts/atkinson-bold.woff?url';
 import fontRegular from '../assets/fonts/atkinson-regular.woff?url';
 import photo from '../assets/gabriel.jpg';
-import { LOCALES, homePath, path, type Locale } from '../consts';
+import { DEFAULT_LOCALE, LOCALES, homePath, path, type Locale } from '../consts';
 
 interface Props {
 	title: string;
@@ -32,6 +32,7 @@ const imageURL = new URL(photo.src, Astro.site ?? Astro.url);
 		<link rel="alternate" hreflang={l} href={new URL(homePath(l), Astro.site ?? Astro.url)} />
 	))
 }
+<link rel="alternate" hreflang="x-default" href={new URL(homePath(DEFAULT_LOCALE), Astro.site ?? Astro.url)} />
 
 <title>{title}</title>
 <meta name="description" content={description} />

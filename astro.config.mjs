@@ -9,13 +9,13 @@ export default defineConfig({
 	site: 'https://gabriel200217.github.io',
 	base: '/Portfolio-Astro',
 	i18n: {
-		defaultLocale: 'es',
+		defaultLocale: 'en',
 		locales: ['es', 'en'],
 	},
 	integrations: [
 		sitemap({
 			i18n: {
-				defaultLocale: 'es',
+				defaultLocale: 'en',
 				locales: { es: 'es', en: 'en' },
 			},
 		}),
