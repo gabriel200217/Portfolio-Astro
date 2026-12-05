@@ -22,3 +22,11 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# material de trabajo que el sitio no usa: kit de marca de North South AI
+# (320 MB) y los CVs originales. Los dos CVs descargables están en public/cv/.
+Media/
+CVS/
+
+# ajustes locales de Claude Code
+.claude/

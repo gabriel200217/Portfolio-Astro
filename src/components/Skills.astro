@@ -1,0 +1,24 @@
+---
+import type { Content } from '../i18n';
+
+interface Props {
+	groups: Content['skills']['groups'];
+}
+
+const { groups } = Astro.props;
+---
+
+<div class="card-grid">
+	{
+		groups.map((group) => (
+			<article class="card">
+				<h3>{group.title}</h3>
+				<ul class="tags">
+					{group.items.map((item) => (
+						<li>{item}</li>
+					))}
+				</ul>
+			</article>
+		))
+	}
+</div>

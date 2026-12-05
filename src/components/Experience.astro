@@ -1,0 +1,84 @@
+---
+import type { Content } from '../i18n';
+
+interface Props {
+	jobs: Content['experience']['jobs'];
+}
+
+const { jobs } = Astro.props;
+---
+
+<ol class="timeline">
+	{
+		jobs.map((job) => (
+			<li>
+				<p class="period">{job.period}</p>
+				<div>
+					<h3>{job.role}</h3>
+					<p class="company">
+						{job.company} <span>· {job.place}</span>
+					</p>
+					<ul class="bullets">
+						{job.bullets.map((bullet) => (
+							<li>{bullet}</li>
+						))}
+					</ul>
+					<ul class="tags">
+						{job.tags.map((tag) => (
+							<li>{tag}</li>
+						))}
+					</ul>
+				</div>
+			</li>
+		))
+	}
+</ol>
+
+<style>
+	.timeline {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 2.2rem;
+	}
+	.timeline > li {
+		display: grid;
+		grid-template-columns: 11rem 1fr;
+		gap: 1.5rem;
+	}
+	.period {
+		font-family: var(--mono);
+		font-size: 0.85rem;
+		color: var(--muted);
+		margin: 0.3rem 0 0;
+	}
+	h3 {
+		margin: 0;
+		font-size: 1.15rem;
+	}
+	.company {
+		margin: 0.2rem 0 0.8rem;
+		color: var(--accent);
+		font-weight: 700;
+	}
+	.company span {
+		color: var(--muted);
+		font-weight: 400;
+	}
+	.bullets {
+		margin: 0 0 1rem;
+		padding-left: 1.1rem;
+		display: grid;
+		gap: 0.45rem;
+	}
+	.bullets li::marker {
+		color: var(--accent);
+	}
+	@media (max-width: 720px) {
+		.timeline > li {
+			grid-template-columns: 1fr;
+			gap: 0.3rem;
+		}
+	}
+</style>

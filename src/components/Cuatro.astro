@@ -1,0 +1,107 @@
+---
+// Fondo decorativo: contorno de un cuatro venezolano que aparece cuando la ola
+// se aleja. Comparte la variable --swell con la ola (la fija el script del
+// layout): con 1 está oculto y con 0 llega a la misma opacidad máxima que ella.
+
+// Trastes: posición vertical de cada uno sobre el diapasón, cada vez más juntos.
+const frets = [158, 188, 216, 243, 268, 292, 314, 335, 355, 374, 392, 409, 425, 440, 454, 467, 479, 490];
+// Cuerdas: x en la cejuela y x en el puente.
+const strings = [
+	[139, 132],
+	[146.5, 144],
+	[153.5, 156],
+	[161, 168],
+];
+---
+
+<div class="cuatro" aria-hidden="true">
+	<svg viewBox="0 0 300 800" focusable="false">
+		<defs>
+			<linearGradient id="cuatro-fill" gradientUnits="userSpaceOnUse" x1="0" y1="800" x2="0" y2="0">
+				<stop offset="0" stop-color="#f97316"></stop>
+				<stop offset="1" stop-color="#fbbf24"></stop>
+			</linearGradient>
+		</defs>
+
+		<!-- Todo va solo en trazo, sin relleno, para que se vea hueco. Las piezas
+		     que pasan por encima de otras llevan el color del fondo como relleno
+		     y así tapan las líneas que quedarían cruzadas debajo. -->
+		<g fill="none" stroke="url(#cuatro-fill)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+			<!-- Caja en forma de ocho, boca y roseta -->
+			<path
+				d="M150 410C95 410 55 445 55 495C55 530 78 545 78 568C78 595 25 610 25 680C25 750 80 790 150 790C220 790 275 750 275 680C275 610 222 595 222 568C222 545 245 530 245 495C245 445 205 410 150 410Z"
+			></path>
+			<circle cx="150" cy="556" r="34"></circle>
+			<circle cx="150" cy="556" r="43" stroke-width="1.5"></circle>
+			<circle cx="150" cy="556" r="49" stroke-width="1"></circle>
+
+			<!-- Clavijas y clavijero -->
+			<g fill="#0b0f14">
+				<path d="M124 38H100M124 46H100M176 38H200M176 46H200M124 80H100M124 88H100M176 80H200M176 88H200" stroke-width="2"></path>
+				<circle cx="98" cy="42" r="10"></circle>
+				<circle cx="98" cy="84" r="10"></circle>
+				<circle cx="202" cy="42" r="10"></circle>
+				<circle cx="202" cy="84" r="10"></circle>
+				<path d="M122 22Q150 6 178 22L173 122H127Z"></path>
+			</g>
+
+			<!-- Mástil y diapasón, que entra sobre la caja hasta la boca -->
+			<path d="M133 122H167L172 505H128Z" fill="#0b0f14"></path>
+			<path d="M129 123H171" stroke-width="5"></path>
+			<g stroke-width="1.5">
+				{frets.map((y) => <line x1="130" x2="170" y1={y} y2={y} />)}
+			</g>
+
+			<!-- Puente -->
+			<rect x="104" y="688" width="92" height="15" rx="4" fill="#0b0f14"></rect>
+
+			<!-- Cuerdas -->
+			<g stroke-width="1.2">
+				{strings.map(([top, bottom]) => <line x1={top} y1="124" x2={bottom} y2="695" />)}
+			</g>
+		</g>
+	</svg>
+</div>
+
+<style>
+	.cuatro {
+		position: fixed;
+		z-index: -1;
+		top: 50%;
+		right: 3vw;
+		height: 108vh;
+		aspect-ratio: 3 / 8;
+		pointer-events: none;
+		--swell: 1;
+		/* Mismo tope de opacidad que la ola (0.06 + 0.26). */
+		opacity: calc(0.32 * (1 - var(--swell)));
+		transform: translateY(-50%) rotate(24deg) scale(calc(0.86 + 0.14 * (1 - var(--swell))));
+		will-change: transform, opacity;
+	}
+	svg {
+		width: 100%;
+		height: 100%;
+		animation: sway 14s ease-in-out infinite alternate;
+		transform-origin: 50% 85%;
+	}
+	@keyframes sway {
+		from {
+			transform: rotate(-1.5deg);
+		}
+		to {
+			transform: rotate(1.5deg);
+		}
+	}
+	@media (max-width: 720px) {
+		.cuatro {
+			right: 50%;
+			height: 92vh;
+			transform: translate(50%, -50%) rotate(18deg) scale(calc(0.86 + 0.14 * (1 - var(--swell))));
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		svg {
+			animation: none;
+		}
+	}
+</style>

@@ -1,0 +1,39 @@
+---
+import type { Content } from '../i18n';
+
+interface Props {
+	items: Content['projects']['items'];
+}
+
+const { items } = Astro.props;
+---
+
+<div class="card-grid two">
+	{
+		items.map((project) => (
+			<article class="card">
+				<p class="kind">{project.kind}</p>
+				<h3>{project.title}</h3>
+				<p class="description">{project.description}</p>
+				<ul class="tags">
+					{project.tags.map((tag) => (
+						<li>{tag}</li>
+					))}
+				</ul>
+			</article>
+		))
+	}
+</div>
+
+<style>
+	.kind {
+		font-family: var(--mono);
+		font-size: 0.8rem;
+		color: var(--accent);
+		margin: 0 0 0.4rem;
+	}
+	.description {
+		color: var(--muted);
+		margin: 0 0 1rem;
+	}
+</style>

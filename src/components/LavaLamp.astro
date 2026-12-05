@@ -1,0 +1,144 @@
+---
+// Fondo decorativo animado tipo lámpara de lava: un oleaje en la base del
+// inicio que desprende burbujas que ascienden. No aporta contenido: se oculta
+// a lectores de pantalla y se detiene con prefers-reduced-motion.
+
+// Burbujas: posición horizontal (%), tamaño (rem), duración (s), desfase (s)
+// y deriva lateral (rem) mientras suben.
+const drops = [
+	{ x: 6, s: 6, t: 17, d: -2, dx: 1.5 },
+	{ x: 19, s: 8, t: 22, d: -10, dx: -2 },
+	{ x: 33, s: 5.5, t: 15, d: -6, dx: 1 },
+	{ x: 46, s: 9, t: 24, d: -16, dx: -1.5 },
+	{ x: 58, s: 6, t: 18, d: -1, dx: 2.5 },
+	{ x: 69, s: 7, t: 16, d: -9, dx: -1 },
+	{ x: 80, s: 8.5, t: 23, d: -5, dx: 2 },
+	{ x: 91, s: 6, t: 19, d: -13, dx: -2 },
+];
+---
+
+<div class="lava" aria-hidden="true">
+	<svg width="0" height="0" focusable="false">
+		<filter id="lava-goo">
+			<feGaussianBlur in="SourceGraphic" stdDeviation="14" result="blur"></feGaussianBlur>
+			<feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -11"
+			></feColorMatrix>
+		</filter>
+	</svg>
+	<div class="goo">
+		<span class="wave w1"></span>
+		<span class="wave w2"></span>
+		<span class="wave w3"></span>
+		{
+			drops.map((d) => (
+				<span class="drop" style={`left:${d.x}%;--s:${d.s}rem;--t:${d.t}s;--d:${d.d}s;--dx:${d.dx}rem`} />
+			))
+		}
+	</div>
+</div>
+
+<style>
+	/* Capa fija tras el contenido. --swell (0 a 1) la fija el script del layout
+	   según el scroll: con 1 la ola se acerca y gana presencia, con 0 se aleja. */
+	.lava {
+		position: fixed;
+		inset: 0;
+		z-index: -1;
+		overflow: hidden;
+		pointer-events: none;
+		--swell: 1;
+		opacity: calc(0.06 + 0.26 * var(--swell));
+		transform: scale(calc(1 + 0.5 * var(--swell)));
+		transform-origin: 50% 100%;
+		will-change: transform, opacity;
+		/* Las gotas se disuelven al acercarse a la cabecera. */
+		mask-image: linear-gradient(to top, transparent, #000 14%, #000 40%, transparent 95%);
+		-webkit-mask-image: linear-gradient(to top, transparent, #000 14%, #000 40%, transparent 95%);
+	}
+	svg {
+		position: absolute;
+	}
+	.goo {
+		position: absolute;
+		inset: 0;
+		filter: url(#lava-goo);
+	}
+	.goo span {
+		position: absolute;
+		background: linear-gradient(to top, #f97316, #fbbf24);
+	}
+	/* Cada capa es una franja más ancha que la pantalla, recortada con un perfil
+	   de ola que se repite; al desplazarla un periodo exacto el bucle no se nota.
+	   Tres capas con periodos y velocidades distintas dan un oleaje irregular. */
+	.wave {
+		left: 0;
+		bottom: -1rem;
+		width: calc(100% + var(--p));
+		height: var(--h);
+		--profile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 200' preserveAspectRatio='none'%3E%3Cpath d='M0 45C110 45 150 0 270 0S470 90 560 90 690 45 800 45V200H0Z'/%3E%3C/svg%3E");
+		mask: var(--profile) repeat-x 0 0 / var(--p) 100%;
+		-webkit-mask: var(--profile) repeat-x 0 0 / var(--p) 100%;
+		animation: drift var(--t) linear infinite;
+		will-change: transform;
+	}
+	.w1 {
+		--p: 56rem;
+		--h: 15rem;
+		--t: 16s;
+	}
+	.w2 {
+		--p: 38rem;
+		--h: 12.5rem;
+		--t: 11s;
+		animation-direction: reverse;
+	}
+	.w3 {
+		--p: 74rem;
+		--h: 13.5rem;
+		--t: 23s;
+		animation-delay: -7s;
+	}
+	.drop {
+		bottom: 3rem;
+		width: var(--s);
+		height: var(--s);
+		border-radius: 50%;
+		animation: rise var(--t) cubic-bezier(0.45, 0, 0.75, 1) var(--d) infinite;
+		will-change: transform, opacity;
+	}
+	@keyframes drift {
+		to {
+			transform: translateX(calc(-1 * var(--p)));
+		}
+	}
+	@keyframes rise {
+		0% {
+			transform: translate(0, 60%) scale(0.9);
+			opacity: 1;
+		}
+		75% {
+			opacity: 1;
+		}
+		100% {
+			transform: translate(var(--dx), -42rem) scale(0.55);
+			opacity: 0;
+		}
+	}
+	@media (max-width: 720px) {
+		.wave {
+			height: calc(var(--h) * 0.7);
+		}
+		.drop {
+			width: calc(var(--s) * 0.6);
+			height: calc(var(--s) * 0.6);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.wave {
+			animation: none;
+		}
+		.drop {
+			display: none;
+		}
+	}
+</style>

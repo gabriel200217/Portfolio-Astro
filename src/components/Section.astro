@@ -1,0 +1,46 @@
+---
+interface Props {
+	id: string;
+	index: string;
+	title: string;
+}
+
+const { id, index, title } = Astro.props;
+---
+
+<section id={id} class="section container">
+	<h2><span>{index}</span>{title}</h2>
+	<slot />
+</section>
+
+<style>
+	.section {
+		padding-top: 3.5rem;
+		padding-bottom: 1.5rem;
+		scroll-margin-top: 3.75rem;
+	}
+	h2 {
+		display: flex;
+		align-items: baseline;
+		gap: 0.8rem;
+		font-size: 1.6rem;
+		margin: 0 0 1.8rem;
+		padding-bottom: 0.8rem;
+		position: relative;
+	}
+	/* La línea bajo el título es un pseudo-elemento para poder dibujarla
+	   de izquierda a derecha al entrar en pantalla (ver global.css). */
+	h2::after {
+		content: '';
+		position: absolute;
+		inset: auto 0 0 0;
+		height: 1px;
+		background: var(--border);
+		transform-origin: left;
+	}
+	h2 span {
+		font-family: var(--mono);
+		font-size: 0.9rem;
+		color: var(--accent);
+	}
+</style>

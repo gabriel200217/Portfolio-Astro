@@ -1,0 +1,126 @@
+---
+import { Image } from 'astro:assets';
+import photo from '../assets/gabriel.jpg';
+import { NAME, path } from '../consts';
+import type { Content } from '../i18n';
+
+interface Props {
+	hero: Content['hero'];
+}
+
+const { hero } = Astro.props;
+---
+
+<section class="hero container">
+	<div class="hero-text">
+		<p class="eyebrow">{hero.greeting}</p>
+		<h1>{NAME}</h1>
+		<p class="role">{hero.role}</p>
+		<p class="tagline">{hero.tagline}</p>
+		<p class="location">{hero.location}</p>
+		<div class="actions">
+			<a class="button primary" href="#contact">{hero.contactCta}</a>
+			<a class="button" href={path(hero.cvFile)} download>{hero.cvCta}</a>
+		</div>
+	</div>
+	<Image class="photo" src={photo} alt={hero.photoAlt} width={470} height={470} loading="eager" />
+	<dl class="facts">
+		{
+			hero.facts.map((fact) => (
+				<div>
+					<dt>{fact.value}</dt>
+					<dd>{fact.label}</dd>
+				</div>
+			))
+		}
+	</dl>
+</section>
+
+<style>
+	.hero {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		gap: 2.5rem 3rem;
+		align-items: center;
+		padding-top: 5rem;
+		padding-bottom: 3rem;
+	}
+	.eyebrow {
+		font-family: var(--mono);
+		color: var(--accent);
+		margin: 0 0 0.5rem;
+	}
+	h1 {
+		font-size: clamp(2.4rem, 6vw, 4rem);
+		line-height: 1.05;
+		margin: 0;
+	}
+	.role {
+		font-size: clamp(1.2rem, 3vw, 1.6rem);
+		color: var(--muted);
+		font-weight: 700;
+		margin: 0.6rem 0 1.2rem;
+	}
+	.tagline {
+		max-width: 38rem;
+		margin: 0 0 0.8rem;
+	}
+	.location {
+		font-family: var(--mono);
+		font-size: 0.85rem;
+		color: var(--muted);
+		margin: 0 0 1.8rem;
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.8rem;
+	}
+	.photo {
+		width: 280px;
+		height: 280px;
+		border-radius: 50%;
+		object-fit: cover;
+		border: 2px solid var(--accent);
+		padding: 6px;
+		background: var(--surface);
+	}
+	.facts {
+		grid-column: 1 / -1;
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 1rem;
+		margin: 0;
+	}
+	.facts div {
+		border: 1px solid var(--border);
+		border-radius: 10px;
+		background: var(--surface);
+		padding: 1rem 1.2rem;
+	}
+	.facts dt {
+		font-family: var(--mono);
+		font-weight: 700;
+		color: var(--accent);
+		font-size: 1.1rem;
+	}
+	.facts dd {
+		margin: 0.2rem 0 0;
+		color: var(--muted);
+		font-size: 0.9rem;
+	}
+	@media (max-width: 720px) {
+		.hero {
+			grid-template-columns: 1fr;
+			padding-top: 3rem;
+		}
+		.photo {
+			grid-row: 1;
+			width: 180px;
+			height: 180px;
+		}
+		.facts {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

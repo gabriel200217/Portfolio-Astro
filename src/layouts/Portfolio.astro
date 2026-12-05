@@ -1,0 +1,205 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Contact from '../components/Contact.astro';
+import Cuatro from '../components/Cuatro.astro';
+import Experience from '../components/Experience.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import LavaLamp from '../components/LavaLamp.astro';
+import Projects from '../components/Projects.astro';
+import Section from '../components/Section.astro';
+import Skills from '../components/Skills.astro';
+import type { Locale } from '../consts';
+import { getContent } from '../i18n';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getContent(locale);
+---
+
+<!doctype html>
+<html lang={locale}>
+	<head>
+		<BaseHead title={t.meta.title} description={t.meta.description} locale={locale} />
+		<script is:inline>
+			// Activa las animaciones de entrada antes del primer pintado, salvo que
+			// el sistema pida reducir movimiento. Sin esta clase todo se ve estático.
+			if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+				document.documentElement.classList.add('js-anim');
+			}
+		</script>
+	</head>
+	<body>
+		<LavaLamp />
+		<Cuatro />
+		<Header locale={locale} nav={t.nav} />
+		<main>
+			<Hero hero={t.hero} />
+
+			<Section id="about" index="01" title={t.about.title}>
+				<div class="prose">
+					{t.about.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+				</div>
+			</Section>
+
+			<Section id="experience" index="02" title={t.experience.title}>
+				<Experience jobs={t.experience.jobs} />
+			</Section>
+
+			<Section id="skills" index="03" title={t.skills.title}>
+				<Skills groups={t.skills.groups} />
+			</Section>
+
+			<Section id="projects" index="04" title={t.projects.title}>
+				<Projects items={t.projects.items} />
+			</Section>
+
+			<Section id="education" index="05" title={t.education.title}>
+				<article class="card">
+					<h3>{t.education.degree}</h3>
+					<p class="school">{t.education.school} · {t.education.date}</p>
+					<p class="note">{t.education.note}</p>
+				</article>
+			</Section>
+
+			<Section id="contact" index="06" title={t.contact.title}>
+				<Contact contact={t.contact} />
+			</Section>
+		</main>
+		<Footer text={t.footer} />
+	</body>
+</html>
+
+<script>
+	// Transiciones ligadas al scroll: cada sección aparece al entrar en pantalla
+	// y se desvanece al salir, y la ola del fondo se va alejando a medida que
+	// la primera sección de lectura sube hacia el centro de la pantalla.
+	const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+	const blocks = [...document.querySelectorAll<HTMLElement>('main > section')];
+	// La ola y el cuatro comparten --swell: cuando una se va, aparece el otro.
+	const backdrops = document.querySelectorAll<HTMLElement>('.lava, .cuatro');
+	const clamp = (n: number) => Math.min(1, Math.max(0, n));
+	const ease = (n: number) => n * n * (3 - 2 * n);
+	let queued = false;
+
+	function update() {
+		queued = false;
+		if (reduce.matches) {
+			for (const block of blocks) block.style.removeProperty('--v');
+			backdrops.forEach((el) => el.style.removeProperty('--swell'));
+			return;
+		}
+		const vh = window.innerHeight;
+		// 1 arriba del todo; 0 cuando la primera sección tras el inicio llega
+		// al tercio superior de la pantalla. A partir de ahí la ola queda lejos.
+		const first = blocks[1];
+		const reach = first ? first.getBoundingClientRect().top + window.scrollY - vh * 0.3 : vh;
+		const swell = clamp(1 - window.scrollY / Math.max(reach, 1));
+		blocks.forEach((block, i) => {
+			const rect = block.getBoundingClientRect();
+			const enter = clamp((vh - rect.top) / (vh * 0.4));
+			const exit = clamp(rect.bottom / (vh * 0.35));
+			// El inicio ya está visible al cargar: solo se desvanece al salir.
+			block.style.setProperty('--v', ease(i === 0 ? exit : Math.min(enter, exit)).toFixed(3));
+		});
+		const value = ease(swell).toFixed(3);
+		backdrops.forEach((el) => el.style.setProperty('--swell', value));
+	}
+
+	function queue() {
+		if (queued) return;
+		queued = true;
+		requestAnimationFrame(update);
+	}
+
+	// Animaciones de entrada: los títulos se parten en letras que suben desde
+	// una máscara, y bloques, tarjetas y párrafos aparecen de forma escalonada
+	// la primera vez que entran en pantalla.
+	function splitChars(el: HTMLElement) {
+		const label = [...el.childNodes]
+			.map((node) => node.textContent?.trim())
+			.filter(Boolean)
+			.join(' ');
+		let count = 0;
+		for (const node of [...el.childNodes]) {
+			if (node.nodeType !== Node.TEXT_NODE || !node.textContent?.trim()) continue;
+			const frag = document.createDocumentFragment();
+			node.textContent.split(/(\s+)/).forEach((part) => {
+				if (!part) return;
+				if (/^\s+$/.test(part)) {
+					frag.append(' ');
+					return;
+				}
+				const word = document.createElement('span');
+				word.className = 'word';
+				for (const char of part) {
+					const mask = document.createElement('span');
+					mask.className = 'ch';
+					const inner = document.createElement('span');
+					inner.textContent = char;
+					inner.style.setProperty('--c', String(count++));
+					mask.append(inner);
+					word.append(mask);
+				}
+				frag.append(word);
+			});
+			const wrap = document.createElement('span');
+			wrap.setAttribute('aria-hidden', 'true');
+			wrap.append(frag);
+			node.replaceWith(wrap);
+		}
+		// Los lectores de pantalla leen el título entero, no letra a letra.
+		if (label) el.setAttribute('aria-label', label);
+	}
+
+	if (document.documentElement.classList.contains('js-anim')) {
+		const titles = document.querySelectorAll<HTMLElement>('.hero h1, .section h2');
+		titles.forEach(splitChars);
+		const items = document.querySelectorAll<HTMLElement>(
+			'.hero-text > :not(h1), .hero .photo, .facts > div, .prose p, .timeline > li, .card, .contact > *',
+		);
+		items.forEach((item) => item.setAttribute('data-reveal', ''));
+
+		const observer = new IntersectionObserver(
+			(entries) => {
+				// Lo que entra a la vez se escalona según su orden en la página.
+				let order = 0;
+				for (const entry of entries) {
+					if (!entry.isIntersecting) continue;
+					const el = entry.target as HTMLElement;
+					el.style.setProperty('--i', String(order++));
+					el.classList.add('is-in');
+					observer.unobserve(el);
+				}
+			},
+			{ threshold: 0.15, rootMargin: '0px 0px -8% 0px' },
+		);
+		[...titles, ...items].forEach((el) => observer.observe(el));
+	}
+
+	window.addEventListener('scroll', queue, { passive: true });
+	window.addEventListener('resize', queue);
+	reduce.addEventListener('change', queue);
+	update();
+</script>
+
+<style>
+	.prose {
+		max-width: 46rem;
+	}
+	.prose p {
+		margin: 0 0 1rem;
+	}
+	.school {
+		color: var(--accent);
+		margin: 0.3rem 0 0.6rem;
+	}
+	.note {
+		color: var(--muted);
+		margin: 0;
+	}
+</style>

@@ -1,5 +1,26 @@
-// Place any global data in this file.
-// You can import this data from anywhere in your site by using the `import` keyword.
+// Datos globales que no dependen del idioma.
 
-export const SITE_TITLE = 'Astro Blog';
-export const SITE_DESCRIPTION = 'Welcome to my website!';
+export const NAME = 'Gabriel Chacon';
+export const EMAIL = 'gabrielchacon200269@gmail.com';
+export const LINKEDIN_URL = 'https://www.linkedin.com/in/gabriel-chacon-39a882200';
+export const LINKEDIN_LABEL = 'linkedin.com/in/gabriel-chacon-39a882200';
+export const GITHUB_URL = 'https://github.com/gabriel200217';
+export const GITHUB_LABEL = 'github.com/gabriel200217';
+
+export const LOCALES = ['es', 'en'] as const;
+export type Locale = (typeof LOCALES)[number];
+
+/** Ruta base del sitio, siempre con barra final. */
+const base = import.meta.env.BASE_URL.endsWith('/')
+	? import.meta.env.BASE_URL
+	: `${import.meta.env.BASE_URL}/`;
+
+/** Construye una ruta interna respetando la ruta base del despliegue. */
+export function path(relative = ''): string {
+	return `${base}${relative.replace(/^\//, '')}`;
+}
+
+/** Ruta de inicio de cada idioma. */
+export function homePath(locale: Locale): string {
+	return locale === 'es' ? path() : path('en/');
+}

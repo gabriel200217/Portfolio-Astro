@@ -1,0 +1,50 @@
+---
+import { EMAIL, GITHUB_LABEL, GITHUB_URL, LINKEDIN_LABEL, LINKEDIN_URL } from '../consts';
+import type { Content } from '../i18n';
+
+interface Props {
+	contact: Content['contact'];
+}
+
+const { contact } = Astro.props;
+---
+
+<div class="contact">
+	<p class="lead">{contact.text}</p>
+	<a class="button primary" href={`mailto:${EMAIL}`}>{contact.emailLabel}</a>
+	<ul>
+		<li><span>Email</span><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>
+		<li><span>LinkedIn</span><a href={LINKEDIN_URL} rel="noopener" target="_blank">{LINKEDIN_LABEL}</a></li>
+		<li><span>GitHub</span><a href={GITHUB_URL} rel="noopener" target="_blank">{GITHUB_LABEL}</a></li>
+	</ul>
+</div>
+
+<style>
+	.lead {
+		font-size: 1.15rem;
+		max-width: 36rem;
+		margin: 0 0 1.4rem;
+	}
+	ul {
+		list-style: none;
+		padding: 0;
+		margin: 2rem 0 0;
+		display: grid;
+		gap: 0.6rem;
+	}
+	li {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.2rem 1rem;
+	}
+	li span {
+		font-family: var(--mono);
+		font-size: 0.85rem;
+		color: var(--muted);
+		width: 5.5rem;
+		padding-top: 0.15rem;
+	}
+	li a {
+		overflow-wrap: anywhere;
+	}
+</style>
